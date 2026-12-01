@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { PageHead, meta } from "@/components/site/PageHead";
 
 export const Route = createFileRoute("/faq")({
-  head: () => meta("FAQ — CodeShift Remote", "Answers about safety, warranty, reversibility and remote iDrive coding sessions."),
+  head: () => meta("FAQ — IDriveLabs", "Answers about safety, warranty, reversibility and remote iDrive coding sessions."),
   component: Faq,
 });
 

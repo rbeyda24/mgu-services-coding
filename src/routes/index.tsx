@@ -5,7 +5,7 @@ import { meta } from "@/components/site/PageHead";
 import { PACKAGES } from "@/lib/pricing";
 
 export const Route = createFileRoute("/")({
-  head: () => meta("CodeShift Remote — iDrive App Store & Coding, Done Remotely", "Get the MGU app store and safe open-source apps installed on your iDrive remotely. $75–$150, no shop visit."),
+  head: () => meta("IDriveLabs — iDrive App Store & Coding, Done Remotely", "Get the MGU app store and safe open-source apps installed on your iDrive remotely. $75–$150, no shop visit."),
   component: Index,
 });
 
