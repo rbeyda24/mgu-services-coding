@@ -5,7 +5,7 @@ import { meta } from "@/components/site/PageHead";
 import { PACKAGES } from "@/lib/pricing";
 
 export const Route = createFileRoute("/")({
-  head: () => meta("IDriveLabs — iDrive App Store & Coding, Done Remotely", "Get the MGU app store and safe open-source apps installed on your iDrive remotely. $75–$150, no shop visit."),
+  head: () => meta("iDriveLabs — iDrive App Store & Coding, Done Remotely", "Get the MGU app store and safe open-source apps installed on your iDrive remotely. $75–$150, no shop visit."),
   component: Index,
 });
 
@@ -17,13 +17,13 @@ function Index() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:grid-cols-2 md:pt-24">
           <div className="animate-rise">
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-accent" /> Booking sessions this week
+              <span className="h-2 w-2 rounded-full bg-accent" /> REMOTE BMW SOFTWARE
             </p>
             <h1 className="mt-5 text-5xl font-bold leading-[1.02] md:text-7xl">
-              Unlock your dash.<br /><span className="text-primary">From your driveway.</span>
+              Unlock more from <span className="text-primary">your iDrive.</span>
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              I remotely code your iDrive to add the MGU app store and hand-picked, safe GitHub apps. No shop, no waiting room.
+              Curated apps. Custom enhancements. Professionally installed remotely.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/book" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:gap-3">Book a session <ArrowRight className="h-4 w-4" /></Link>
@@ -37,9 +37,9 @@ function Index() {
 
       <section className="mx-auto grid max-w-6xl gap-4 px-5 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { i: Wifi, t: "100% remote", d: "You plug in, I do the rest." },
-          { i: ShieldCheck, t: "Vetted apps only", d: "Only safe, tested GitHub projects." },
-          { i: Clock, t: "Same-week slots", d: "Evenings and weekends too." },
+          { i: Wifi, t: "Remote installation", d: "You plug in, I do the rest." },
+          { i: ShieldCheck, t: "Curated applications", d: "Only safe, tested GitHub projects." },
+          { i: Clock, t: "Expert assistance", d: "I walk you through every step." },
           { i: Sparkles, t: "Reversible", d: "Want stock back? I can restore it." },
         ].map(({ i: Icon, t, d }) => (
           <div key={t} className="lift rounded-2xl border border-border bg-card p-5">

@@ -82,9 +82,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "IDriveLabs — Remote iDrive Coding" },
+      { title: "iDriveLabs — Remote iDrive Coding" },
       { name: "description", content: "Remote iDrive coding and app store installs from $75." },
-      { property: "og:title", content: "IDriveLabs — Remote iDrive Coding" },
+      { property: "og:title", content: "iDriveLabs — Remote iDrive Coding" },
       { property: "og:description", content: "Remote iDrive coding and app store installs from $75." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

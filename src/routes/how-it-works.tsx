@@ -4,7 +4,7 @@ import { CalendarCheck, Cable, MonitorSmartphone, PartyPopper } from "lucide-rea
 import { PageHead, meta } from "@/components/site/PageHead";
 
 export const Route = createFileRoute("/how-it-works")({
-  head: () => meta("How Remote iDrive Coding Works — IDriveLabs", "Book, plug in a laptop, and I handle the coding remotely. Here's what you need."),
+  head: () => meta("How Remote iDrive Coding Works — iDriveLabs", "Book, plug in a laptop, and I handle the coding remotely. Here's what you need."),
   component: How,
 });
 
