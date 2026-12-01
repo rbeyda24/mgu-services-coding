@@ -5,7 +5,7 @@ import { meta } from "@/components/site/PageHead";
 import { PACKAGES } from "@/lib/pricing";
 
 export const Route = createFileRoute("/")({
-  head: () => meta("IDriveLabs — iDrive App Store & Coding, Done Remotely", "Get the MGU app store and safe open-source apps installed on your iDrive remotely. $75–$150, no shop visit."),
+  head: () => meta("iDriveLabs — Remote BMW Software", "Unlock more from your iDrive. Curated apps and custom enhancements, professionally installed remotely. $75–$150, no shop visit."),
   component: Index,
 });
 
@@ -16,20 +16,24 @@ function Index() {
         <div className="grid-bg absolute inset-0 opacity-40" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:grid-cols-2 md:pt-24">
           <div className="animate-rise">
-            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-xs text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-accent" /> Booking sessions this week
-            </p>
+            <p className="font-mono text-xs uppercase tracking-[0.32em] text-primary">Remote BMW Software</p>
             <h1 className="mt-5 text-5xl font-bold leading-[1.02] md:text-7xl">
-              Unlock your dash.<br /><span className="text-primary">From your driveway.</span>
+              Unlock more<br /><span className="text-primary">from your iDrive.</span>
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              I remotely code your iDrive to add the MGU app store and hand-picked, safe GitHub apps. No shop, no waiting room.
+              Curated apps. Custom enhancements. Professionally installed remotely.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/book" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:gap-3">Book a session <ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/services" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:gap-3">Explore Enhancements <ArrowRight className="h-4 w-4" /></Link>
               <Link to="/compatibility" className="rounded-full border border-border px-6 py-3 font-semibold transition hover:bg-secondary">Check my car</Link>
             </div>
-            <p className="mt-6 font-mono text-sm text-muted-foreground">$75 – $150 · one-time · ~45–90 min</p>
+            <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-border pt-6">
+              {["Remote installation", "Curated applications", "Expert assistance"].map((f) => (
+                <li key={f} className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />{f}
+                </li>
+              ))}
+            </ul>
           </div>
           <ScreenMock />
         </div>
