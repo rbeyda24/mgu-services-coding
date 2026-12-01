@@ -9,7 +9,7 @@ const searchSchema = z.object({ pkg: z.enum(["starter", "plus", "full"]).optiona
 
 export const Route = createFileRoute("/book")({
   validateSearch: searchSchema,
-  head: () => meta("Book a Session — iDriveLabs", "Request a remote iDrive coding session. I'll confirm your car and time within 24 hours."),
+  head: () => meta("Book a Session — IDriveLabs", "Request a remote iDrive coding session. I'll confirm your car and time within 24 hours."),
   component: Book,
 });
 

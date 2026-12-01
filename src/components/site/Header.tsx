@@ -45,7 +45,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-6 px-5 py-10 text-sm text-muted-foreground md:grid-cols-3">
         <div>
           <p className="font-display text-base font-bold text-foreground">{SITE.name}</p>
-          <p className="mt-2">Curated apps. Custom enhancements. Professionally installed remotely.</p>
+          <p className="mt-2">Remote iDrive coding & app installs, done from my bench to your driveway.</p>
         </div>
         <div className="font-mono text-xs leading-6">
           <p>{SITE.email}</p><p>{SITE.phone}</p>

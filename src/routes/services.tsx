@@ -4,7 +4,7 @@ import { PageHead, meta } from "@/components/site/PageHead";
 import { APPS, PACKAGES, quote, PRICE_PER_APP, FEATURE_CODING_PRICE, MAX_PRICE } from "@/lib/pricing";
 
 export const Route = createFileRoute("/services")({
-  head: () => meta("Services & Pricing — iDriveLabs", "iDrive app store installs and feature coding from $75 to $150. Build your own quote."),
+  head: () => meta("Services & Pricing — IDriveLabs", "iDrive app store installs and feature coding from $75 to $150. Build your own quote."),
   component: Services,
 });
 

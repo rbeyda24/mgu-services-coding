@@ -4,7 +4,7 @@ import { PageHead, meta } from "@/components/site/PageHead";
 import { checkCompat, type IDrive } from "@/lib/compat";
 
 export const Route = createFileRoute("/compatibility")({
-  head: () => meta("Compatibility Checker — iDriveLabs", "Check if your car's iDrive version can get the app store and remote coding."),
+  head: () => meta("Compatibility Checker — IDriveLabs", "Check if your car's iDrive version can get the app store and remote coding."),
   component: Compat,
 });
 

@@ -1,5 +1,5 @@
 export const SITE = {
-  name: "iDriveLabs",
+  name: "IDriveLabs",
   email: "hello@idrivelabs.com",
   phone: "(555) 214-0890",
 };
