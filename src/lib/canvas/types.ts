@@ -12,6 +12,8 @@ export type ErrorCode =
   | "canvas_down"
   | "unreachable"
   | "bad_request"
+  | "ai_not_configured"
+  | "ai_credits"
   | "unknown";
 
 export type AppErrorPayload = { code: ErrorCode; message: string };
@@ -22,6 +24,8 @@ export type Profile = {
   name: string;
   shortName: string;
   avatarUrl: string | null;
+  /** Canvas's personal calendar feed (.ics), for subscribing in the iPhone Calendar. */
+  calendarFeedUrl: string | null;
 };
 
 export type CourseSummary = {
@@ -192,4 +196,16 @@ export type AppStatus = {
   configured: { token: boolean; baseUrl: boolean; passcode: boolean };
   authenticated: boolean;
   canvasHost: string | null;
+  ai: boolean;
 };
+
+export type CoachMode = "plan" | "week" | "raise" | "breakdown" | "ask";
+
+export type CoachRequest = {
+  mode: CoachMode;
+  question?: string | undefined;
+  courseId?: string | undefined;
+  assignmentId?: string | undefined;
+};
+
+export type CoachAnswer = { text: string; model: string; createdAt: string };

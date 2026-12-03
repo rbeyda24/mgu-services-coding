@@ -1,12 +1,24 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Loader2, LogOut, PlusSquare, RefreshCw, Share } from "lucide-react";
+import {
+  BellDot,
+  CalendarPlus,
+  Eye,
+  Loader2,
+  LogOut,
+  PlusSquare,
+  RefreshCw,
+  Share,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { BackLink } from "@/components/classboard/BackLink";
+import { badgeSupported, clearBadge } from "@/components/classboard/BadgeSync";
 import { List, PageHeader, Section } from "@/components/classboard/ui";
 import { signOut } from "@/lib/canvas/canvas.functions";
 import { agoLabel } from "@/lib/canvas/dates";
+import { usePrefs } from "@/lib/canvas/prefs";
 import { clearCachedData, useAppStatus, useDashboard } from "@/lib/canvas/queries";
 import { useNow } from "@/lib/canvas/use-now";
 
@@ -33,6 +45,33 @@ function SettingsPage() {
   const now = useNow();
   const standalone = useStandalone();
   const [busy, setBusy] = useState<"refresh" | "signout" | null>(null);
+  const { prefs, setBadge, setHidden } = usePrefs();
+  const [badgeNote, setBadgeNote] = useState<string | null>(null);
+
+  async function toggleBadge() {
+    setBadgeNote(null);
+    if (prefs.badge) {
+      setBadge(false);
+      clearBadge();
+      return;
+    }
+    if (!badgeSupported()) {
+      setBadgeNote(
+        "Open Classboard from your Home Screen first — iPhone only allows badges for installed apps.",
+      );
+      return;
+    }
+    try {
+      const result = await Notification.requestPermission();
+      if (result === "granted") setBadge(true);
+      else
+        setBadgeNote(
+          "Badges need notification permission. You can allow it in iPhone Settings → Notifications → Classboard.",
+        );
+    } catch {
+      setBadgeNote("This device didn't allow badges.");
+    }
+  }
 
   async function refreshAll() {
     setBusy("refresh");
@@ -51,6 +90,7 @@ function SettingsPage() {
       // Even if the network call fails, clear local data below.
     }
     clearCachedData();
+    clearBadge();
     queryClient.removeQueries({ queryKey: ["cb", "data"] });
     await queryClient.invalidateQueries({ queryKey: ["cb", "status"] });
     setBusy(null);
@@ -83,6 +123,80 @@ function SettingsPage() {
                 </p>
               </div>
             </div>
+          </List>
+        </Section>
+      )}
+
+      <Section title="iPhone">
+        <List>
+          <button
+            onClick={toggleBadge}
+            role="switch"
+            aria-checked={prefs.badge}
+            className="flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] active:bg-muted/70"
+          >
+            <BellDot className="h-5 w-5 text-primary" />
+            <span className="flex-1">
+              App icon badge
+              <span className="block text-[12.5px] text-muted-foreground">
+                Count of missing work + due today
+              </span>
+            </span>
+            <span
+              className={`relative h-7 w-12 rounded-full transition-colors ${prefs.badge ? "bg-tone-great" : "bg-muted"}`}
+            >
+              <span
+                className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-[left] ${prefs.badge ? "left-[1.375rem]" : "left-0.5"}`}
+              />
+            </span>
+          </button>
+          {profile?.calendarFeedUrl && (
+            <a
+              href={profile.calendarFeedUrl.replace(/^https:/, "webcal:")}
+              className="flex items-center gap-3 px-4 py-3 text-[15px] active:bg-muted/70"
+            >
+              <CalendarPlus className="h-5 w-5 text-primary" />
+              <span className="flex-1">
+                Add deadlines to iPhone Calendar
+                <span className="block text-[12.5px] text-muted-foreground">
+                  Subscribes to your Canvas calendar; set alerts in the Calendar app
+                </span>
+              </span>
+            </a>
+          )}
+        </List>
+        {badgeNote && <p className="mt-2 px-1 text-[12.5px] text-tone-ok">{badgeNote}</p>}
+      </Section>
+
+      <Section title="AI coach">
+        <List>
+          <div className="flex items-center gap-3 px-4 py-3 text-[15px]">
+            <Sparkles className="h-5 w-5 text-primary" />
+            <span className="flex-1">Status</span>
+            <span className={status.data?.ai ? "text-tone-great" : "text-muted-foreground"}>
+              {status.data?.ai ? "On" : "Off — enable Lovable AI"}
+            </span>
+          </div>
+        </List>
+      </Section>
+
+      {prefs.hiddenCourses.length > 0 && (
+        <Section title="Hidden courses">
+          <List>
+            {prefs.hiddenCourses.map((id) => {
+              const name = dash.data?.courses.find((c) => c.id === id)?.name ?? `Course ${id}`;
+              return (
+                <button
+                  key={id}
+                  onClick={() => setHidden(id, false)}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] active:bg-muted/70"
+                >
+                  <Eye className="h-5 w-5 text-muted-foreground" />
+                  <span className="min-w-0 flex-1 truncate">{name}</span>
+                  <span className="text-[13px] font-medium text-primary">Show</span>
+                </button>
+              );
+            })}
           </List>
         </Section>
       )}

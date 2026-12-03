@@ -1,6 +1,14 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { ChevronDown, ChevronRight, Info, PartyPopper, Settings } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Info,
+  PartyPopper,
+  Settings,
+  Sparkles,
+  Zap,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { PullToRefresh } from "@/components/classboard/PullToRefresh";
@@ -22,7 +30,9 @@ import {
 import { agoLabel } from "@/lib/canvas/dates";
 import { formatPoints } from "@/lib/canvas/grades";
 import { useDashboard } from "@/lib/canvas/queries";
-import { buildToday } from "@/lib/canvas/today";
+import { rankFocus } from "@/lib/canvas/focus";
+import { usePrefs } from "@/lib/canvas/prefs";
+import { buildToday, visibleDashboard } from "@/lib/canvas/today";
 import type { Announcement, Dashboard, WorkItem } from "@/lib/canvas/types";
 import { useNow } from "@/lib/canvas/use-now";
 import { cn } from "@/lib/utils";
@@ -50,21 +60,30 @@ function TodayPage() {
         subtitle={format(now, "EEEE, MMMM d")}
         title={q.data ? `${greeting(now)}, ${q.data.profile.shortName}` : greeting(now)}
         right={
-          <Link
-            to="/canvas/settings"
-            aria-label="Settings"
-            className="grid h-9 w-9 place-items-center rounded-full bg-secondary active:opacity-70"
-          >
-            {q.data?.profile.avatarUrl ? (
-              <img
-                src={q.data.profile.avatarUrl}
-                alt=""
-                className="h-9 w-9 rounded-full object-cover"
-              />
-            ) : (
-              <Settings className="h-[18px] w-[18px]" />
-            )}
-          </Link>
+          <>
+            <Link
+              to="/canvas/coach"
+              aria-label="AI coach"
+              className="grid h-9 w-9 place-items-center rounded-full bg-accent text-accent-foreground active:opacity-70"
+            >
+              <Sparkles className="h-[18px] w-[18px]" />
+            </Link>
+            <Link
+              to="/canvas/settings"
+              aria-label="Settings"
+              className="grid h-9 w-9 place-items-center rounded-full bg-secondary active:opacity-70"
+            >
+              {q.data?.profile.avatarUrl ? (
+                <img
+                  src={q.data.profile.avatarUrl}
+                  alt=""
+                  className="h-9 w-9 rounded-full object-cover"
+                />
+              ) : (
+                <Settings className="h-[18px] w-[18px]" />
+              )}
+            </Link>
+          </>
         }
       />
       {q.data ? (
@@ -81,8 +100,23 @@ function TodayPage() {
   );
 }
 
-function TodayContent({ data, now }: { data: Dashboard; now: Date }) {
+function TodayContent({ data: raw, now }: { data: Dashboard; now: Date }) {
+  const { prefs } = usePrefs();
+  const data = useMemo(
+    () => visibleDashboard(raw, prefs.hiddenCourses),
+    [raw, prefs.hiddenCourses],
+  );
   const view = useMemo(() => buildToday(data, now), [data, now]);
+  const focus = useMemo(
+    () =>
+      rankFocus(
+        [...view.missing, ...view.overdue, ...view.today, ...view.tomorrow, ...view.week],
+        data.courses,
+        now,
+        prefs.targets,
+      ),
+    [view, data.courses, now, prefs.targets],
+  );
   const dueSoon = view.today.length + view.tomorrow.length;
   const nothingDue = !view.missing.length && !view.overdue.length && !dueSoon && !view.week.length;
 
@@ -116,6 +150,36 @@ function TodayContent({ data, now }: { data: Dashboard; now: Date }) {
             {data.warnings.join(" ")}
           </p>
         </div>
+      )}
+
+      {focus.length > 0 && (
+        <Section
+          title={
+            <span className="flex items-center gap-1.5">
+              <Zap className="h-4 w-4 text-primary" /> Do next
+            </span>
+          }
+          action={
+            <Link
+              to="/canvas/coach"
+              search={{ mode: "plan" }}
+              className="flex items-center gap-1 text-[13px] font-medium text-primary"
+            >
+              <Sparkles className="h-3.5 w-3.5" /> Plan my night
+            </Link>
+          }
+        >
+          <List>
+            {focus.map(({ item, reasons }) => (
+              <div key={item.key}>
+                <WorkRow item={item} now={now} />
+                <p className="-mt-1.5 line-clamp-2 pb-2.5 pl-[3.75rem] pr-4 text-[12px] font-medium text-primary">
+                  {reasons.join(" · ")}
+                </p>
+              </div>
+            ))}
+          </List>
+        </Section>
       )}
 
       {view.missing.length > 0 && (

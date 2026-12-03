@@ -18,6 +18,7 @@ import {
 } from "@/components/classboard/ui";
 import { agoLabel } from "@/lib/canvas/dates";
 import { averageScore, formatPercent, formatPoints, letterFor } from "@/lib/canvas/grades";
+import { usePrefs } from "@/lib/canvas/prefs";
 import { useDashboard } from "@/lib/canvas/queries";
 import { useNow } from "@/lib/canvas/use-now";
 
@@ -29,7 +30,10 @@ export const Route = createFileRoute("/canvas/grades")({
 function GradesPage() {
   const q = useDashboard();
   const now = useNow();
-  const courses = q.data?.courses ?? [];
+  const { prefs } = usePrefs();
+  const hidden = new Set(prefs.hiddenCourses);
+  const courses = (q.data?.courses ?? []).filter((c) => !hidden.has(c.id));
+  const recentGrades = (q.data?.recentGrades ?? []).filter((g) => !hidden.has(g.courseId));
   const visible = courses.filter((c) => !c.hideFinalGrades && c.currentScore !== null);
   const avg = averageScore(visible.map((c) => c.currentScore));
   const best = [...visible].sort((a, b) => (b.currentScore ?? 0) - (a.currentScore ?? 0))[0];
@@ -114,10 +118,10 @@ function GradesPage() {
             </>
           )}
 
-          {q.data.recentGrades.length > 0 && (
-            <Section title="Recently graded" count={q.data.recentGrades.length}>
+          {recentGrades.length > 0 && (
+            <Section title="Recently graded" count={recentGrades.length}>
               <List>
-                {q.data.recentGrades.map((g) => {
+                {recentGrades.map((g) => {
                   const pct =
                     g.score !== null && g.pointsPossible
                       ? (g.score / g.pointsPossible) * 100

@@ -17,7 +17,9 @@ import {
   courseColor,
 } from "@/components/classboard/ui";
 import { dayKey, groupByDay, isFinished, monthGrid } from "@/lib/canvas/dates";
+import { usePrefs } from "@/lib/canvas/prefs";
 import { usePlanner } from "@/lib/canvas/queries";
+import { withoutHidden } from "@/lib/canvas/today";
 import { useNow } from "@/lib/canvas/use-now";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +40,11 @@ function CalendarPage() {
     [days],
   );
   const q = usePlanner(range);
-  const byDay = useMemo(() => groupByDay(q.data?.items ?? []), [q.data]);
+  const { prefs } = usePrefs();
+  const byDay = useMemo(
+    () => groupByDay(withoutHidden(q.data?.items ?? [], prefs.hiddenCourses)),
+    [q.data, prefs.hiddenCourses],
+  );
   const selectedItems = byDay.get(dayKey(selected)) ?? [];
 
   const go = (delta: number) => {
