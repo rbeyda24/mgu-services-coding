@@ -11,10 +11,19 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BookRouteImport } from './routes/book'
+import { Route as CanvasRouteImport } from './routes/canvas'
 import { Route as CompatibilityRouteImport } from './routes/compatibility'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as CanvasIndexRouteImport } from './routes/canvas/index'
+import { Route as CanvasAssignmentsRouteImport } from './routes/canvas/assignments'
+import { Route as CanvasCalendarRouteImport } from './routes/canvas/calendar'
+import { Route as CanvasGradesRouteImport } from './routes/canvas/grades'
+import { Route as CanvasSettingsRouteImport } from './routes/canvas/settings'
+import { Route as CanvasCoursesIndexRouteImport } from './routes/canvas/courses/index'
+import { Route as CanvasCoursesCourseIdIndexRouteImport } from './routes/canvas/courses/$courseId/index'
+import { Route as CanvasCoursesCourseIdAssignmentsAssignmentIdRouteImport } from './routes/canvas/courses/$courseId/assignments/$assignmentId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,6 +33,11 @@ const IndexRoute = IndexRouteImport.update({
 const BookRoute = BookRouteImport.update({
   id: '/book',
   path: '/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CanvasRoute = CanvasRouteImport.update({
+  id: '/canvas',
+  path: '/canvas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompatibilityRoute = CompatibilityRouteImport.update({
@@ -46,14 +60,65 @@ const ServicesRoute = ServicesRouteImport.update({
   path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CanvasIndexRoute = CanvasIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CanvasRoute,
+} as any)
+const CanvasAssignmentsRoute = CanvasAssignmentsRouteImport.update({
+  id: '/assignments',
+  path: '/assignments',
+  getParentRoute: () => CanvasRoute,
+} as any)
+const CanvasCalendarRoute = CanvasCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => CanvasRoute,
+} as any)
+const CanvasGradesRoute = CanvasGradesRouteImport.update({
+  id: '/grades',
+  path: '/grades',
+  getParentRoute: () => CanvasRoute,
+} as any)
+const CanvasSettingsRoute = CanvasSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => CanvasRoute,
+} as any)
+const CanvasCoursesIndexRoute = CanvasCoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => CanvasRoute,
+} as any)
+const CanvasCoursesCourseIdIndexRoute =
+  CanvasCoursesCourseIdIndexRouteImport.update({
+    id: '/courses/$courseId/',
+    path: '/courses/$courseId/',
+    getParentRoute: () => CanvasRoute,
+  } as any)
+const CanvasCoursesCourseIdAssignmentsAssignmentIdRoute =
+  CanvasCoursesCourseIdAssignmentsAssignmentIdRouteImport.update({
+    id: '/courses/$courseId/assignments/$assignmentId',
+    path: '/courses/$courseId/assignments/$assignmentId',
+    getParentRoute: () => CanvasRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/book': typeof BookRoute
+  '/canvas': typeof CanvasRouteWithChildren
   '/compatibility': typeof CompatibilityRoute
   '/faq': typeof FaqRoute
   '/how-it-works': typeof HowItWorksRoute
   '/services': typeof ServicesRoute
+  '/canvas/assignments': typeof CanvasAssignmentsRoute
+  '/canvas/calendar': typeof CanvasCalendarRoute
+  '/canvas/grades': typeof CanvasGradesRoute
+  '/canvas/settings': typeof CanvasSettingsRoute
+  '/canvas/': typeof CanvasIndexRoute
+  '/canvas/courses/': typeof CanvasCoursesIndexRoute
+  '/canvas/courses/$courseId/': typeof CanvasCoursesCourseIdIndexRoute
+  '/canvas/courses/$courseId/assignments/$assignmentId': typeof CanvasCoursesCourseIdAssignmentsAssignmentIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,35 +127,90 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/how-it-works': typeof HowItWorksRoute
   '/services': typeof ServicesRoute
+  '/canvas/assignments': typeof CanvasAssignmentsRoute
+  '/canvas/calendar': typeof CanvasCalendarRoute
+  '/canvas/grades': typeof CanvasGradesRoute
+  '/canvas/settings': typeof CanvasSettingsRoute
+  '/canvas': typeof CanvasIndexRoute
+  '/canvas/courses': typeof CanvasCoursesIndexRoute
+  '/canvas/courses/$courseId': typeof CanvasCoursesCourseIdIndexRoute
+  '/canvas/courses/$courseId/assignments/$assignmentId': typeof CanvasCoursesCourseIdAssignmentsAssignmentIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/book': typeof BookRoute
+  '/canvas': typeof CanvasRouteWithChildren
   '/compatibility': typeof CompatibilityRoute
   '/faq': typeof FaqRoute
   '/how-it-works': typeof HowItWorksRoute
   '/services': typeof ServicesRoute
+  '/canvas/assignments': typeof CanvasAssignmentsRoute
+  '/canvas/calendar': typeof CanvasCalendarRoute
+  '/canvas/grades': typeof CanvasGradesRoute
+  '/canvas/settings': typeof CanvasSettingsRoute
+  '/canvas/': typeof CanvasIndexRoute
+  '/canvas/courses/': typeof CanvasCoursesIndexRoute
+  '/canvas/courses/$courseId/': typeof CanvasCoursesCourseIdIndexRoute
+  '/canvas/courses/$courseId/assignments/$assignmentId': typeof CanvasCoursesCourseIdAssignmentsAssignmentIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/book' | '/compatibility' | '/faq' | '/how-it-works' | '/services'
+    | '/'
+    | '/book'
+    | '/canvas'
+    | '/compatibility'
+    | '/faq'
+    | '/how-it-works'
+    | '/services'
+    | '/canvas/assignments'
+    | '/canvas/calendar'
+    | '/canvas/grades'
+    | '/canvas/settings'
+    | '/canvas/'
+    | '/canvas/courses/'
+    | '/canvas/courses/$courseId/'
+    | '/canvas/courses/$courseId/assignments/$assignmentId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/book' | '/compatibility' | '/faq' | '/how-it-works' | '/services'
-  id:
-    | '__root__'
+  to:
     | '/'
     | '/book'
     | '/compatibility'
     | '/faq'
     | '/how-it-works'
     | '/services'
+    | '/canvas/assignments'
+    | '/canvas/calendar'
+    | '/canvas/grades'
+    | '/canvas/settings'
+    | '/canvas'
+    | '/canvas/courses'
+    | '/canvas/courses/$courseId'
+    | '/canvas/courses/$courseId/assignments/$assignmentId'
+  id:
+    | '__root__'
+    | '/'
+    | '/book'
+    | '/canvas'
+    | '/compatibility'
+    | '/faq'
+    | '/how-it-works'
+    | '/services'
+    | '/canvas/assignments'
+    | '/canvas/calendar'
+    | '/canvas/grades'
+    | '/canvas/settings'
+    | '/canvas/'
+    | '/canvas/courses/'
+    | '/canvas/courses/$courseId/'
+    | '/canvas/courses/$courseId/assignments/$assignmentId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BookRoute: typeof BookRoute
+  CanvasRoute: typeof CanvasRouteWithChildren
   CompatibilityRoute: typeof CompatibilityRoute
   FaqRoute: typeof FaqRoute
   HowItWorksRoute: typeof HowItWorksRoute
@@ -111,6 +231,13 @@ declare module '@tanstack/react-router' {
       path: '/book'
       fullPath: '/book'
       preLoaderRoute: typeof BookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/canvas': {
+      id: '/canvas'
+      path: '/canvas'
+      fullPath: '/canvas'
+      preLoaderRoute: typeof CanvasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/compatibility': {
@@ -141,12 +268,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/canvas/': {
+      id: '/canvas/'
+      path: '/'
+      fullPath: '/canvas/'
+      preLoaderRoute: typeof CanvasIndexRouteImport
+      parentRoute: typeof CanvasRoute
+    }
+    '/canvas/assignments': {
+      id: '/canvas/assignments'
+      path: '/assignments'
+      fullPath: '/canvas/assignments'
+      preLoaderRoute: typeof CanvasAssignmentsRouteImport
+      parentRoute: typeof CanvasRoute
+    }
+    '/canvas/calendar': {
+      id: '/canvas/calendar'
+      path: '/calendar'
+      fullPath: '/canvas/calendar'
+      preLoaderRoute: typeof CanvasCalendarRouteImport
+      parentRoute: typeof CanvasRoute
+    }
+    '/canvas/grades': {
+      id: '/canvas/grades'
+      path: '/grades'
+      fullPath: '/canvas/grades'
+      preLoaderRoute: typeof CanvasGradesRouteImport
+      parentRoute: typeof CanvasRoute
+    }
+    '/canvas/settings': {
+      id: '/canvas/settings'
+      path: '/settings'
+      fullPath: '/canvas/settings'
+      preLoaderRoute: typeof CanvasSettingsRouteImport
+      parentRoute: typeof CanvasRoute
+    }
+    '/canvas/courses/': {
+      id: '/canvas/courses/'
+      path: '/courses'
+      fullPath: '/canvas/courses/'
+      preLoaderRoute: typeof CanvasCoursesIndexRouteImport
+      parentRoute: typeof CanvasRoute
+    }
+    '/canvas/courses/$courseId/': {
+      id: '/canvas/courses/$courseId/'
+      path: '/courses/$courseId'
+      fullPath: '/canvas/courses/$courseId/'
+      preLoaderRoute: typeof CanvasCoursesCourseIdIndexRouteImport
+      parentRoute: typeof CanvasRoute
+    }
+    '/canvas/courses/$courseId/assignments/$assignmentId': {
+      id: '/canvas/courses/$courseId/assignments/$assignmentId'
+      path: '/courses/$courseId/assignments/$assignmentId'
+      fullPath: '/canvas/courses/$courseId/assignments/$assignmentId'
+      preLoaderRoute: typeof CanvasCoursesCourseIdAssignmentsAssignmentIdRouteImport
+      parentRoute: typeof CanvasRoute
+    }
   }
 }
+
+interface CanvasRouteChildren {
+  CanvasAssignmentsRoute: typeof CanvasAssignmentsRoute
+  CanvasCalendarRoute: typeof CanvasCalendarRoute
+  CanvasGradesRoute: typeof CanvasGradesRoute
+  CanvasSettingsRoute: typeof CanvasSettingsRoute
+  CanvasIndexRoute: typeof CanvasIndexRoute
+  CanvasCoursesIndexRoute: typeof CanvasCoursesIndexRoute
+  CanvasCoursesCourseIdIndexRoute: typeof CanvasCoursesCourseIdIndexRoute
+  CanvasCoursesCourseIdAssignmentsAssignmentIdRoute: typeof CanvasCoursesCourseIdAssignmentsAssignmentIdRoute
+}
+
+const CanvasRouteChildren: CanvasRouteChildren = {
+  CanvasAssignmentsRoute: CanvasAssignmentsRoute,
+  CanvasCalendarRoute: CanvasCalendarRoute,
+  CanvasGradesRoute: CanvasGradesRoute,
+  CanvasSettingsRoute: CanvasSettingsRoute,
+  CanvasIndexRoute: CanvasIndexRoute,
+  CanvasCoursesIndexRoute: CanvasCoursesIndexRoute,
+  CanvasCoursesCourseIdIndexRoute: CanvasCoursesCourseIdIndexRoute,
+  CanvasCoursesCourseIdAssignmentsAssignmentIdRoute:
+    CanvasCoursesCourseIdAssignmentsAssignmentIdRoute,
+}
+
+const CanvasRouteWithChildren =
+  CanvasRoute._addFileChildren(CanvasRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BookRoute: BookRoute,
+  CanvasRoute: CanvasRouteWithChildren,
   CompatibilityRoute: CompatibilityRoute,
   FaqRoute: FaqRoute,
   HowItWorksRoute: HowItWorksRoute,

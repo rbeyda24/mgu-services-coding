@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -122,13 +123,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // The /canvas student app (Classboard) is a full-screen app with its own navigation.
+  const isApp = useRouterState({ select: (s) => /^\/canvas(\/|$)/.test(s.location.pathname) });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Header />
+      {!isApp && <Header />}
       <main><Outlet /></main>
-      <Footer />
+      {!isApp && <Footer />}
     </QueryClientProvider>
   );
 }
