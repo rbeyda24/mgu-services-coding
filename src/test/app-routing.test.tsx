@@ -14,4 +14,19 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it.each([
+    ["/canvas", "/canvas/"],
+    ["/canvas/courses", "/canvas/courses/"],
+    ["/canvas/courses/123", "/canvas/courses/$courseId/"],
+    ["/canvas/courses/123/assignments/456", "/canvas/courses/$courseId/assignments/$assignmentId"],
+    ["/canvas/assignments", "/canvas/assignments"],
+    ["/canvas/calendar", "/canvas/calendar"],
+    ["/canvas/grades", "/canvas/grades"],
+    ["/canvas/settings", "/canvas/settings"],
+  ])("matches the Classboard page for %s", (path, routeId) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes(path).at(-1)?.routeId).toBe(routeId);
+  });
 });
