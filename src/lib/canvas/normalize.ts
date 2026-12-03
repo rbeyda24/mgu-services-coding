@@ -74,13 +74,25 @@ export function htmlToText(html: string | null | undefined, max = 240): string {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }
 
-export function normalizeProfile(raw: RawProfile | null | undefined): Profile {
+export function normalizeProfile(raw: RawProfile | null | undefined, baseUrl?: string): Profile {
   const name = str(raw?.name) ?? "Student";
   return {
     name,
     shortName: str(raw?.short_name) ?? name.split(" ")[0] ?? name,
     avatarUrl: str(raw?.avatar_url),
+    calendarFeedUrl: safeFeedUrl(str(raw?.calendar?.ics ?? null), baseUrl),
   };
+}
+
+/** Only accept an https .ics feed on the school's own Canvas host. */
+export function safeFeedUrl(url: string | null, baseUrl?: string): string | null {
+  if (!url || !baseUrl) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.host === new URL(baseUrl).host ? u.toString() : null;
+  } catch {
+    return null;
+  }
 }
 
 function studentEnrollment(course: RawCourse) {

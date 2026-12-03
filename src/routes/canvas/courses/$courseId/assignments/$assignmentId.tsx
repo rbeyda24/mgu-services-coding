@@ -1,5 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { CalendarClock, ExternalLink, MessageSquare, RotateCcw, Upload } from "lucide-react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import {
+  CalendarClock,
+  ExternalLink,
+  MessageSquare,
+  RotateCcw,
+  Sparkles,
+  Target,
+  Upload,
+} from "lucide-react";
 
 import { BackLink } from "@/components/classboard/BackLink";
 import { PullToRefresh } from "@/components/classboard/PullToRefresh";
@@ -18,8 +26,10 @@ import {
   courseColor,
 } from "@/components/classboard/ui";
 import { agoLabel, dueLabel, fullDateLabel } from "@/lib/canvas/dates";
-import { formatPoints } from "@/lib/canvas/grades";
-import { useAssignmentDetail } from "@/lib/canvas/queries";
+import { formatPercent, formatPoints } from "@/lib/canvas/grades";
+import { usePrefs } from "@/lib/canvas/prefs";
+import { useAssignmentDetail, useCourseDetail } from "@/lib/canvas/queries";
+import { scoreNeeded } from "@/lib/canvas/whatif";
 import type { AssignmentDetail } from "@/lib/canvas/types";
 import { useNow } from "@/lib/canvas/use-now";
 
@@ -160,6 +170,8 @@ function AssignmentContent({ a, now }: { a: AssignmentDetail; now: Date }) {
         </List>
       </Section>
 
+      {(!s || (s.score === null && !s.excused)) && <GoalNeed a={a} />}
+
       <div className="px-safe mt-4">
         <a
           href={a.htmlUrl}
@@ -180,6 +192,13 @@ function AssignmentContent({ a, now }: { a: AssignmentDetail; now: Date }) {
               ? "Resubmit or view in Canvas"
               : "Open in Canvas"}
         </a>
+        <Link
+          to="/canvas/coach"
+          search={{ mode: "breakdown", courseId: a.courseId, assignmentId: a.id, title: a.name }}
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-accent py-3 text-[15px] font-semibold text-accent-foreground active:opacity-80"
+        >
+          <Sparkles className="h-4 w-4" /> Break it down with AI
+        </Link>
       </div>
 
       {a.comments.length > 0 && (
@@ -261,6 +280,29 @@ function Detail({ label, value }: { label: string; value: string }) {
     <div className="flex items-start justify-between gap-4 px-4 py-3 text-[14.5px]">
       <span className="text-muted-foreground">{label}</span>
       <span className="text-right">{value}</span>
+    </div>
+  );
+}
+
+/** "To reach your goal you need X on this" — only when a course goal is set. */
+function GoalNeed({ a }: { a: AssignmentDetail }) {
+  const { prefs } = usePrefs();
+  const goal = prefs.targets[a.courseId];
+  const course = useCourseDetail(a.courseId);
+  if (goal === undefined || !course.data || !a.pointsPossible) return null;
+  const need = scoreNeeded(course.data.groups, course.data.weighted, a.id, goal);
+  const text =
+    need.kind === "secured"
+      ? `Your ${formatPercent(goal)} goal in this course holds whatever you score here.`
+      : need.kind === "impossible"
+        ? `This alone can't bring the course to ${formatPercent(goal)}${need.max !== null ? ` (max ${formatPercent(need.max)})` : ""}.`
+        : `Score at least ${formatPoints(need.score)}/${formatPoints(a.pointsPossible)} (${Math.ceil(need.percent)}%) to be at your ${formatPercent(goal)} goal.`;
+  return (
+    <div className="px-safe mt-3">
+      <p className="flex items-start gap-2 rounded-xl bg-accent px-3 py-2.5 text-[13.5px] text-accent-foreground">
+        <Target className="mt-0.5 h-4 w-4 shrink-0" />
+        {text}
+      </p>
     </div>
   );
 }

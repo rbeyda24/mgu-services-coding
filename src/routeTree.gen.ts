@@ -19,6 +19,7 @@ import { Route as ServicesRouteImport } from './routes/services'
 import { Route as CanvasIndexRouteImport } from './routes/canvas/index'
 import { Route as CanvasAssignmentsRouteImport } from './routes/canvas/assignments'
 import { Route as CanvasCalendarRouteImport } from './routes/canvas/calendar'
+import { Route as CanvasCoachRouteImport } from './routes/canvas/coach'
 import { Route as CanvasGradesRouteImport } from './routes/canvas/grades'
 import { Route as CanvasSettingsRouteImport } from './routes/canvas/settings'
 import { Route as CanvasCoursesIndexRouteImport } from './routes/canvas/courses/index'
@@ -75,6 +76,11 @@ const CanvasCalendarRoute = CanvasCalendarRouteImport.update({
   path: '/calendar',
   getParentRoute: () => CanvasRoute,
 } as any)
+const CanvasCoachRoute = CanvasCoachRouteImport.update({
+  id: '/coach',
+  path: '/coach',
+  getParentRoute: () => CanvasRoute,
+} as any)
 const CanvasGradesRoute = CanvasGradesRouteImport.update({
   id: '/grades',
   path: '/grades',
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/services': typeof ServicesRoute
   '/canvas/assignments': typeof CanvasAssignmentsRoute
   '/canvas/calendar': typeof CanvasCalendarRoute
+  '/canvas/coach': typeof CanvasCoachRoute
   '/canvas/grades': typeof CanvasGradesRoute
   '/canvas/settings': typeof CanvasSettingsRoute
   '/canvas/': typeof CanvasIndexRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/services': typeof ServicesRoute
   '/canvas/assignments': typeof CanvasAssignmentsRoute
   '/canvas/calendar': typeof CanvasCalendarRoute
+  '/canvas/coach': typeof CanvasCoachRoute
   '/canvas/grades': typeof CanvasGradesRoute
   '/canvas/settings': typeof CanvasSettingsRoute
   '/canvas': typeof CanvasIndexRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/services': typeof ServicesRoute
   '/canvas/assignments': typeof CanvasAssignmentsRoute
   '/canvas/calendar': typeof CanvasCalendarRoute
+  '/canvas/coach': typeof CanvasCoachRoute
   '/canvas/grades': typeof CanvasGradesRoute
   '/canvas/settings': typeof CanvasSettingsRoute
   '/canvas/': typeof CanvasIndexRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/canvas/assignments'
     | '/canvas/calendar'
+    | '/canvas/coach'
     | '/canvas/grades'
     | '/canvas/settings'
     | '/canvas/'
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/canvas/assignments'
     | '/canvas/calendar'
+    | '/canvas/coach'
     | '/canvas/grades'
     | '/canvas/settings'
     | '/canvas'
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/canvas/assignments'
     | '/canvas/calendar'
+    | '/canvas/coach'
     | '/canvas/grades'
     | '/canvas/settings'
     | '/canvas/'
@@ -289,6 +301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CanvasCalendarRouteImport
       parentRoute: typeof CanvasRoute
     }
+    '/canvas/coach': {
+      id: '/canvas/coach'
+      path: '/coach'
+      fullPath: '/canvas/coach'
+      preLoaderRoute: typeof CanvasCoachRouteImport
+      parentRoute: typeof CanvasRoute
+    }
     '/canvas/grades': {
       id: '/canvas/grades'
       path: '/grades'
@@ -330,6 +349,7 @@ declare module '@tanstack/react-router' {
 interface CanvasRouteChildren {
   CanvasAssignmentsRoute: typeof CanvasAssignmentsRoute
   CanvasCalendarRoute: typeof CanvasCalendarRoute
+  CanvasCoachRoute: typeof CanvasCoachRoute
   CanvasGradesRoute: typeof CanvasGradesRoute
   CanvasSettingsRoute: typeof CanvasSettingsRoute
   CanvasIndexRoute: typeof CanvasIndexRoute
@@ -341,6 +361,7 @@ interface CanvasRouteChildren {
 const CanvasRouteChildren: CanvasRouteChildren = {
   CanvasAssignmentsRoute: CanvasAssignmentsRoute,
   CanvasCalendarRoute: CanvasCalendarRoute,
+  CanvasCoachRoute: CanvasCoachRoute,
   CanvasGradesRoute: CanvasGradesRoute,
   CanvasSettingsRoute: CanvasSettingsRoute,
   CanvasIndexRoute: CanvasIndexRoute,

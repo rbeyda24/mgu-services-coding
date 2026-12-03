@@ -8,6 +8,7 @@ export type RawProfile = {
   name?: string | null;
   short_name?: string | null;
   avatar_url?: string | null;
+  calendar?: { ics?: string | null } | null;
 };
 
 export type RawEnrollment = {

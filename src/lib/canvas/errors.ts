@@ -35,6 +35,10 @@ export function defaultMessage(code: ErrorCode): string {
       return "Couldn't reach Canvas. Check your connection and try again.";
     case "bad_request":
       return "That request wasn't valid.";
+    case "ai_not_configured":
+      return "The AI coach isn't turned on yet. Enable Lovable AI for this project, then try again.";
+    case "ai_credits":
+      return "The AI coach is out of credits. Add credits in Lovable (Settings → Usage), then try again.";
     default:
       return "Something went wrong. Try again.";
   }
@@ -66,6 +70,18 @@ export function isPermanent(code: ErrorCode): boolean {
     code === "token_invalid" ||
     code === "forbidden" ||
     code === "not_found" ||
-    code === "bad_request"
+    code === "bad_request" ||
+    code === "ai_not_configured" ||
+    code === "ai_credits"
   );
+}
+
+/**
+ * Reads a Canvas id from URL search params. The router turns number-like values
+ * ("101") into numbers, so accept both and normalize to a string.
+ */
+export function searchId(value: unknown): string | undefined {
+  const s =
+    typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? String(value) : value;
+  return typeof s === "string" && /^[0-9~]{1,40}$/.test(s) ? s : undefined;
 }

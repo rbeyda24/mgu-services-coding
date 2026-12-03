@@ -16,6 +16,7 @@ import {
   courseColor,
 } from "@/components/classboard/ui";
 import { letterFor } from "@/lib/canvas/grades";
+import { usePrefs } from "@/lib/canvas/prefs";
 import { useDashboard } from "@/lib/canvas/queries";
 
 export const Route = createFileRoute("/canvas/courses/")({
@@ -25,12 +26,21 @@ export const Route = createFileRoute("/canvas/courses/")({
 
 function CoursesPage() {
   const q = useDashboard();
-  const courses = q.data?.courses ?? [];
+  const { prefs } = usePrefs();
+  const hiddenSet = new Set(prefs.hiddenCourses);
+  const all = q.data?.courses ?? [];
+  // Hidden courses stay reachable here (dimmed, at the bottom) so they can be un-hidden.
+  const courses = [
+    ...all.filter((c) => !hiddenSet.has(c.id)),
+    ...all.filter((c) => hiddenSet.has(c.id)),
+  ];
   return (
     <PullToRefresh onRefresh={() => q.refetch()}>
       <PageHeader
         title="Courses"
-        subtitle={courses.length ? `${courses.length} active` : undefined}
+        subtitle={
+          all.length ? `${all.filter((c) => !hiddenSet.has(c.id)).length} active` : undefined
+        }
       />
       {q.data ? (
         <>
@@ -48,12 +58,13 @@ function CoursesPage() {
               <List>
                 {courses.map((c) => {
                   const score = c.hideFinalGrades ? null : c.currentScore;
+                  const isHidden = hiddenSet.has(c.id);
                   return (
                     <Link
                       key={c.id}
                       to="/canvas/courses/$courseId"
                       params={{ courseId: c.id }}
-                      className="flex items-center gap-3 px-4 py-3.5 active:bg-muted/70"
+                      className={`flex items-center gap-3 px-4 py-3.5 active:bg-muted/70 ${isHidden ? "opacity-50" : ""}`}
                     >
                       <span
                         className="h-11 w-1.5 shrink-0 rounded-full"
@@ -62,7 +73,7 @@ function CoursesPage() {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[15px] font-semibold">{c.name}</p>
                         <p className="truncate text-[12.5px] text-muted-foreground">
-                          {[c.code, c.term].filter(Boolean).join(" · ")}
+                          {[c.code, c.term, isHidden ? "Hidden" : null].filter(Boolean).join(" · ")}
                         </p>
                         <ProgressBar percent={score} className="mt-2" />
                       </div>

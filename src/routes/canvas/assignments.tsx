@@ -17,8 +17,10 @@ import {
   courseColor,
 } from "@/components/classboard/ui";
 import { isFinished, toDate } from "@/lib/canvas/dates";
+import { usePrefs } from "@/lib/canvas/prefs";
+import { searchId } from "@/lib/canvas/errors";
 import { useDashboard, usePlanner } from "@/lib/canvas/queries";
-import { buildToday, dedupeKey } from "@/lib/canvas/today";
+import { buildToday, dedupeKey, withoutHidden } from "@/lib/canvas/today";
 import type { WorkItem } from "@/lib/canvas/types";
 import { useNow } from "@/lib/canvas/use-now";
 import { cn } from "@/lib/utils";
@@ -37,10 +39,7 @@ type Search = { filter: Filter; course?: string | undefined };
 export const Route = createFileRoute("/canvas/assignments")({
   validateSearch: (raw: Record<string, unknown>): Search => ({
     filter: FILTERS.includes(raw["filter"] as Filter) ? (raw["filter"] as Filter) : "upcoming",
-    course:
-      typeof raw["course"] === "string" && /^[0-9~]{1,40}$/.test(raw["course"])
-        ? raw["course"]
-        : undefined,
+    course: searchId(raw["course"]),
   }),
   head: () => ({ meta: [{ title: "To-do · Classboard" }] }),
   component: AssignmentsPage,
@@ -61,6 +60,7 @@ function AssignmentsPage() {
   const dash = useDashboard();
   const [query, setQuery] = useState("");
 
+  const { prefs } = usePrefs();
   const all = useMemo(() => {
     if (!planner.data) return null;
     const view = buildToday(
@@ -72,10 +72,10 @@ function AssignmentsPage() {
       ...view.missing,
       ...planner.data.items.filter((i) => !missingKeys.has(dedupeKey(i))),
     ];
-    return items.filter((i) => i.type !== "announcement");
-  }, [planner.data, dash.data, now]);
+    return withoutHidden(items, prefs.hiddenCourses).filter((i) => i.type !== "announcement");
+  }, [planner.data, dash.data, now, prefs.hiddenCourses]);
 
-  const courses = dash.data?.courses ?? [];
+  const courses = (dash.data?.courses ?? []).filter((c) => !prefs.hiddenCourses.includes(c.id));
 
   const filtered = useMemo(() => {
     if (!all) return [];

@@ -1,9 +1,11 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { BadgeSync } from "@/components/classboard/BadgeSync";
 import { LockScreen, SetupScreen, Splash } from "@/components/classboard/Gate";
 import { TabBar } from "@/components/classboard/TabBar";
 import { ErrorState } from "@/components/classboard/ui";
+import { usePrefs } from "@/lib/canvas/prefs";
 import { useAppStatus } from "@/lib/canvas/queries";
 
 const THEME_LIGHT = "#f4f5f9";
@@ -71,6 +73,7 @@ function ClassboardLayout() {
   useServiceWorker();
   useDarkThemeColor();
   const status = useAppStatus();
+  const { prefs } = usePrefs();
 
   let content;
   if (status.isPending) content = <Splash />;
@@ -88,6 +91,7 @@ function ClassboardLayout() {
             <Outlet />
           </div>
           <TabBar />
+          {prefs.badge && <BadgeSync />}
         </>
       );
   }

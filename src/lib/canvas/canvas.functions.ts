@@ -5,7 +5,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { deleteCookie, getCookie, getRequestUrl, setCookie } from "@tanstack/react-start/server";
 import { z } from "zod";
 
+import { aiConfigured, chatComplete } from "./ai.server";
 import { canvasGet, canvasGetAll, getCanvasConfig, readCanvasEnv } from "./client.server";
+import { buildCoachMessages } from "./coach-prompt";
 import { AppError, toErrorPayload } from "./errors";
 import {
   isUsableCourse,
@@ -37,6 +39,7 @@ import {
 } from "./session";
 import type {
   AppStatus,
+  CoachAnswer,
   AssignmentDetail,
   CourseDetail,
   Dashboard,
@@ -105,6 +108,7 @@ export const getAppStatus = createServerFn({ method: "POST" }).handler(
       configured: { token: !!token, baseUrl: !!baseUrl, passcode: !!passcode() },
       authenticated: await isAuthenticated(),
       canvasHost: baseUrl ? new URL(baseUrl).host : null,
+      ai: aiConfigured(),
     };
   },
 );
@@ -217,7 +221,7 @@ export const getDashboard = createServerFn({ method: "POST" }).handler(() =>
       settledWarning({ status: "rejected", reason: profileRes.e }, "Your profile", warnings);
 
     return {
-      profile: normalizeProfile(profileRes.ok ? profileRes.v : null),
+      profile: normalizeProfile(profileRes.ok ? profileRes.v : null, config.baseUrl),
       courses,
       planner:
         planner.status === "fulfilled" ? normalizePlanner(config.baseUrl, planner.value) : [],
@@ -276,22 +280,26 @@ export const getCourseDetail = createServerFn({ method: "POST" })
   .handler(({ data }) =>
     guarded(async (): Promise<CourseDetail> => {
       const { courseId } = parseInput(z.object({ courseId: idSchema }), data);
-      const config = getCanvasConfig();
-      const [rawCourse, rawGroups] = await Promise.all([
-        canvasGet<RawCourse>(config, `/courses/${courseId}`, { "include[]": COURSE_INCLUDES }),
-        canvasGetAll<RawAssignmentGroup>(config, `/courses/${courseId}/assignment_groups`, {
-          "include[]": ["assignments", "submission"],
-          "exclude_response_fields[]": ["description", "rubric"],
-        }),
-      ]);
-      return {
-        course: normalizeCourse(config.baseUrl, rawCourse),
-        weighted: rawCourse.apply_assignment_group_weights === true,
-        groups: normalizeGroups(config.baseUrl, courseId, rawGroups),
-        fetchedAt: new Date().toISOString(),
-      };
+      return loadCourseDetail(courseId);
     }),
   );
+
+async function loadCourseDetail(courseId: string): Promise<CourseDetail> {
+  const config = getCanvasConfig();
+  const [rawCourse, rawGroups] = await Promise.all([
+    canvasGet<RawCourse>(config, `/courses/${courseId}`, { "include[]": COURSE_INCLUDES }),
+    canvasGetAll<RawAssignmentGroup>(config, `/courses/${courseId}/assignment_groups`, {
+      "include[]": ["assignments", "submission"],
+      "exclude_response_fields[]": ["description", "rubric"],
+    }),
+  ]);
+  return {
+    course: normalizeCourse(config.baseUrl, rawCourse),
+    weighted: rawCourse.apply_assignment_group_weights === true,
+    groups: normalizeGroups(config.baseUrl, courseId, rawGroups),
+    fetchedAt: new Date().toISOString(),
+  };
+}
 
 /* -------------------------------- assignment ------------------------------ */
 
@@ -303,31 +311,138 @@ export const getAssignmentDetail = createServerFn({ method: "POST" })
         z.object({ courseId: idSchema, assignmentId: idSchema }),
         data,
       );
+      return loadAssignmentDetail(courseId, assignmentId);
+    }),
+  );
+
+async function loadAssignmentDetail(
+  courseId: string,
+  assignmentId: string,
+): Promise<AssignmentDetail> {
+  const config = getCanvasConfig();
+  const [course, assignment, submission] = await Promise.allSettled([
+    canvasGet<RawCourse>(config, `/courses/${courseId}`),
+    canvasGet<RawAssignment>(config, `/courses/${courseId}/assignments/${assignmentId}`, {
+      "include[]": ["submission"],
+    }),
+    canvasGet<RawSubmission>(
+      config,
+      `/courses/${courseId}/assignments/${assignmentId}/submissions/self`,
+      {
+        "include[]": ["submission_comments", "rubric_assessment"],
+      },
+    ),
+  ]);
+  if (assignment.status === "rejected") throw assignment.reason;
+  if (submission.status === "rejected") {
+    const r = submission.reason;
+    if (!(r instanceof AppError) || !["forbidden", "not_found"].includes(r.code)) throw r;
+  }
+  return normalizeAssignmentDetail(
+    config.baseUrl,
+    courseId,
+    course.status === "fulfilled" ? (course.value.name ?? "Course") : "Course",
+    assignment.value,
+    submission.status === "fulfilled" ? submission.value : null,
+  );
+}
+
+/* ---------------------------------- coach --------------------------------- */
+
+const coachSchema = z.object({
+  mode: z.enum(["plan", "week", "raise", "breakdown", "ask"]),
+  question: z.string().trim().max(500).optional(),
+  courseId: idSchema.optional(),
+  assignmentId: idSchema.optional(),
+  timeZone: z.string().max(64).optional(),
+  targets: z.record(z.string().regex(/^[0-9~]{1,40}$/), z.number().min(1).max(150)).optional(),
+});
+
+function validTimeZone(tz: string | undefined): string {
+  if (!tz) return "UTC";
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return tz;
+  } catch {
+    return "UTC";
+  }
+}
+
+export const askCoach = createServerFn({ method: "POST" })
+  .validator((data: unknown) => data)
+  .handler(({ data }) =>
+    guarded(async (): Promise<CoachAnswer> => {
+      const input = parseInput(coachSchema, data);
+      if (input.mode === "ask" && !input.question)
+        throw new AppError("bad_request", "Type a question first.");
+      if (input.mode === "breakdown" && !(input.courseId && input.assignmentId))
+        throw new AppError("bad_request");
+      if (!aiConfigured()) throw new AppError("ai_not_configured");
       const config = getCanvasConfig();
-      const [course, assignment, submission] = await Promise.allSettled([
-        canvasGet<RawCourse>(config, `/courses/${courseId}`),
-        canvasGet<RawAssignment>(config, `/courses/${courseId}/assignments/${assignmentId}`, {
-          "include[]": ["submission"],
-        }),
-        canvasGet<RawSubmission>(
-          config,
-          `/courses/${courseId}/assignments/${assignmentId}/submissions/self`,
-          {
-            "include[]": ["submission_comments", "rubric_assessment"],
-          },
-        ),
-      ]);
-      if (assignment.status === "rejected") throw assignment.reason;
-      if (submission.status === "rejected") {
-        const r = submission.reason;
-        if (!(r instanceof AppError) || !["forbidden", "not_found"].includes(r.code)) throw r;
+      const now = new Date();
+      const timeZone = validTimeZone(input.timeZone);
+      const targets = input.targets ?? {};
+
+      let messages;
+      if (input.mode === "breakdown") {
+        const assignment = await loadAssignmentDetail(input.courseId!, input.assignmentId!);
+        messages = buildCoachMessages("breakdown", {
+          now,
+          timeZone,
+          studentName: "the student",
+          courses: [],
+          upcoming: [],
+          missing: [],
+          targets,
+          assignment,
+        });
+      } else {
+        const [profile, courses, planner, missing] = await Promise.all([
+          canvasGet<RawProfile>(config, "/users/self/profile").catch(() => null),
+          loadCourses(),
+          canvasGetAll<RawPlannerItem>(config, "/planner/items", {
+            start_date: new Date(now.getTime() - DAY).toISOString(),
+            end_date: new Date(now.getTime() + 8 * DAY).toISOString(),
+          }).catch(() => [] as RawPlannerItem[]),
+          canvasGetAll<RawAssignment>(config, "/users/self/missing_submissions", {
+            "filter[]": ["submittable"],
+          }).catch(() => [] as RawAssignment[]),
+        ]);
+        const names = new Map(courses.map((c) => [c.id, c.name]));
+        const upcoming = normalizePlanner(config.baseUrl, planner).filter(
+          (i) =>
+            i.dueAt &&
+            Date.parse(i.dueAt) >= now.getTime() - 6 * 3600_000 &&
+            !["graded", "submitted", "excused", "done"].includes(i.status),
+        );
+        let focusCourse;
+        if (input.mode === "raise") {
+          const graded = courses.filter((c) => !c.hideFinalGrades && c.currentScore !== null);
+          const pick =
+            (input.courseId && courses.find((c) => c.id === input.courseId)) ||
+            graded.sort((a, b) => (a.currentScore ?? 0) - (b.currentScore ?? 0))[0];
+          if (pick) {
+            const detail = await loadCourseDetail(pick.id);
+            focusCourse = {
+              course: detail.course,
+              groups: detail.groups,
+              weighted: detail.weighted,
+            };
+          }
+        }
+        messages = buildCoachMessages(input.mode, {
+          now,
+          timeZone,
+          studentName: normalizeProfile(profile).shortName,
+          courses,
+          upcoming,
+          missing: normalizeMissing(config.baseUrl, missing, names),
+          targets,
+          focusCourse,
+          question: input.question,
+        });
       }
-      return normalizeAssignmentDetail(
-        config.baseUrl,
-        courseId,
-        course.status === "fulfilled" ? (course.value.name ?? "Course") : "Course",
-        assignment.value,
-        submission.status === "fulfilled" ? submission.value : null,
-      );
+      const { text, model } = await chatComplete(messages);
+      return { text, model, createdAt: new Date().toISOString() };
     }),
   );

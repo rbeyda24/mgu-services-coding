@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { ChevronDown, ChevronRight, Info } from "lucide-react";
+import { ChevronDown, ChevronRight, EyeOff, Info, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   CartesianGrid,
@@ -13,6 +13,7 @@ import {
 } from "recharts";
 
 import { BackLink } from "@/components/classboard/BackLink";
+import { WhatIfPanel } from "@/components/classboard/WhatIf";
 import { PullToRefresh } from "@/components/classboard/PullToRefresh";
 import {
   Card,
@@ -37,6 +38,7 @@ import {
   letterFor,
   type GroupResult,
 } from "@/lib/canvas/grades";
+import { usePrefs } from "@/lib/canvas/prefs";
 import { useCourseDetail } from "@/lib/canvas/queries";
 import type { AssignmentGroup, CourseAssignment, CourseDetail } from "@/lib/canvas/types";
 import { useNow } from "@/lib/canvas/use-now";
@@ -133,6 +135,8 @@ function CourseContent({ detail, now }: { detail: CourseDetail; now: Date }) {
         </Section>
       )}
 
+      <WhatIfPanel detail={detail} now={now} />
+
       <TrendChart groups={detail.groups} courseId={course.id} />
 
       <Section title="Breakdown">
@@ -152,6 +156,8 @@ function CourseContent({ detail, now }: { detail: CourseDetail; now: Date }) {
           )}
         </div>
       </Section>
+
+      <CourseActions courseId={course.id} courseName={course.name} />
 
       <div className="px-safe mt-6 flex justify-center">
         <OpenInCanvas href={course.htmlUrl} />
@@ -377,6 +383,33 @@ function TrendChart({ groups, courseId }: { groups: AssignmentGroup[]; courseId:
           </ResponsiveContainer>
         </div>
       </Card>
+    </Section>
+  );
+}
+
+function CourseActions({ courseId, courseName }: { courseId: string; courseName: string }) {
+  const { prefs, setHidden } = usePrefs();
+  const hidden = prefs.hiddenCourses.includes(courseId);
+  return (
+    <Section>
+      <List>
+        <Link
+          to="/canvas/coach"
+          search={{ mode: "raise", courseId, title: courseName }}
+          className="flex items-center gap-3 px-4 py-3 text-[15px] text-primary active:bg-muted/70"
+        >
+          <Sparkles className="h-5 w-5" /> Ask the coach how to raise this grade
+        </Link>
+        <button
+          onClick={() => setHidden(courseId, !hidden)}
+          className="flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] active:bg-muted/70"
+        >
+          <EyeOff className="h-5 w-5 text-muted-foreground" />
+          {hidden
+            ? "Show this course everywhere again"
+            : "Hide this course from Today, To-do and Grades"}
+        </button>
+      </List>
     </Section>
   );
 }

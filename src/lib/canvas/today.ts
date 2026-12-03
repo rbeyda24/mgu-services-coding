@@ -29,3 +29,26 @@ export function buildToday(d: Pick<Dashboard, "planner" | "missing">, now: Date)
   const rest = d.planner.filter((i) => !missingMap.has(dedupeKey(i)));
   return { ...bucketWork(rest, now), missing };
 }
+
+/** Removes courses the student chose to hide (and everything belonging to them). */
+export function withoutHidden<T extends { courseId: string | null }>(
+  items: T[],
+  hidden: string[],
+): T[] {
+  if (!hidden.length) return items;
+  const set = new Set(hidden);
+  return items.filter((i) => !i.courseId || !set.has(i.courseId));
+}
+
+export function visibleDashboard(d: Dashboard, hidden: string[]): Dashboard {
+  if (!hidden.length) return d;
+  const set = new Set(hidden);
+  return {
+    ...d,
+    courses: d.courses.filter((c) => !set.has(c.id)),
+    planner: withoutHidden(d.planner, hidden),
+    missing: withoutHidden(d.missing, hidden),
+    announcements: withoutHidden(d.announcements, hidden),
+    recentGrades: d.recentGrades.filter((g) => !set.has(g.courseId)),
+  };
+}
